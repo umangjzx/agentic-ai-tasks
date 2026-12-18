@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -45,10 +46,12 @@ def _ollama_call(prompt: str, system: str | None, max_tokens: int, schema: dict 
         "model": MODEL,
         "messages": messages,
         "stream": False,
-        "options": {"num_predict": max_tokens, "temperature": 0.3, "repeat_penalty": 1.1},
+        "options": {"num_predict": max_tokens, "temperature": 0.3},
     }
     if schema:
         body["format"] = schema
+    else:
+        body["options"]["repeat_penalty"] = 1.1
     if "qwen3" in MODEL:
         body["think"] = False
 
@@ -144,14 +147,29 @@ def obj(properties: dict) -> dict:
             "required": list(properties), "additionalProperties": False}
 
 
+_local = threading.local()
+
+
+def set_sink(sink) -> None:
+    _local.sink = sink
+
+
+def _emit(kind: str, label: str, content: str = "") -> None:
+    sink = getattr(_local, "sink", None)
+    if sink:
+        sink({"type": kind, "label": label, "content": content})
+
+
 def banner(title: str) -> None:
     print("\n" + "=" * 78 + f"\n  {title}\n" + "=" * 78)
+    _emit("banner", title)
 
 
 def step(label: str, content: str = "") -> None:
     print(f"\n--- {label} " + "-" * max(0, 72 - len(label)))
     if content:
         print(content)
+    _emit("step", label, content)
 
 
 def report() -> None:

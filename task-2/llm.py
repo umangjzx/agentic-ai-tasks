@@ -45,10 +45,12 @@ def _ollama_call(prompt: str, system: str | None, max_tokens: int, schema: dict 
         "model": MODEL,
         "messages": messages,
         "stream": False,
-        "options": {"num_predict": max_tokens, "temperature": 0.3, "repeat_penalty": 1.1},
+        "options": {"num_predict": max_tokens, "temperature": 0.3},
     }
     if schema:
         body["format"] = schema
+    else:
+        body["options"]["repeat_penalty"] = 1.1
     if "qwen3" in MODEL:
         body["think"] = False
 

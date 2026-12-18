@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Workflows</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1c2330; --muted: #667085; --line: #e3e6ec;
+    --accent: #3b5bdb; --ok: #1f8a4c; --okbg: #e8f6ee; --warn: #b4540a; --warnbg: #fdf0e3;
+    --par: #0b7285; --parbg: #e3f4f7; --rt: #6741d9; --rtbg: #eeeafc; --err: #c92a2a; --errbg: #fdeaea;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 14px 28px; display: flex; align-items: center; gap: 16px; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 650; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  .badge { margin-left: auto; font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; color: var(--muted); background: var(--bg); }
+  .tabs { display: flex; gap: 4px; padding: 0 28px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .tab { border: 0; background: none; padding: 12px 16px; font: inherit; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  main { display: grid; grid-template-columns: minmax(320px, 400px) 1fr; gap: 20px; padding: 20px 28px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  h2 { font-size: 14px; margin: 0 0 4px; }
+  .desc { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 3px 11px; font-size: 12px; cursor: pointer; color: var(--ink); }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  textarea { width: 100%; min-height: 190px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: 13px/1.5 ui-monospace, Consolas, monospace; color: var(--ink); }
+  textarea:focus { outline: 2px solid #c5d0fa; border-color: var(--accent); }
+  .modes { display: flex; gap: 14px; margin: 10px 0 0; font-size: 13px; }
+  .modes label { cursor: pointer; }
+  button.run { margin-top: 12px; width: 100%; padding: 10px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button.run:hover { background: #2f4bc0; }
+  button.run:disabled { background: #a5b1e8; cursor: wait; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; }
+  .node { font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); }
+  .node.on { background: var(--okbg); border-color: #9bd7b4; color: var(--ok); font-weight: 600; }
+  .node.bad { background: var(--warnbg); border-color: #f1c394; color: var(--warn); font-weight: 600; }
+  .arrow { color: #aab1bf; font-size: 12px; }
+  .summary { display: none; margin-bottom: 14px; padding: 10px 12px; border-radius: 8px; background: var(--okbg); color: var(--ok); font-weight: 600; font-size: 14px; }
+  .summary.warn { background: var(--warnbg); color: var(--warn); }
+  .summary.err { background: var(--errbg); color: var(--err); }
+  .summary small { display: block; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .timeline { display: flex; flex-direction: column; gap: 10px; }
+  .empty { color: var(--muted); text-align: center; padding: 60px 10px; }
+  .event { border: 1px solid var(--line); border-left: 4px solid #9aa3b5; border-radius: 8px; padding: 10px 12px; background: var(--panel); animation: pop .2s ease-out; }
+  .event .title { font-size: 12px; font-weight: 650; letter-spacing: .02em; display: flex; justify-content: space-between; gap: 8px; }
+  .event .time { font-weight: 400; color: var(--muted); }
+  .event pre { margin: 6px 0 0; white-space: pre-wrap; word-wrap: break-word; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+  .event.ok { border-left-color: var(--ok); background: var(--okbg); }
+  .event.warn { border-left-color: var(--warn); background: var(--warnbg); }
+  .event.par { border-left-color: var(--par); background: var(--parbg); }
+  .event.rt { border-left-color: var(--rt); background: var(--rtbg); }
+  .event.err { border-left-color: var(--err); background: var(--errbg); }
+  .working { display: none; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; padding: 6px 2px; }
+  .spin { width: 14px; height: 14px; border: 2px solid #cfd5e3; border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Agentic Workflows</h1>
+    <div class="sub">Prompt chaining, routing and parallelization, built from scratch</div>
+  </div>
+  <div class="badge" id="model">loading...</div>
+</header>
+
+<div class="tabs" id="tabs"></div>
+
+<main>
+  <section class="card">
+    <h2 id="wfTitle"></h2>
+    <p class="desc" id="wfDesc"></p>
+    <div class="chips" id="chips"></div>
+    <textarea id="input" spellcheck="false"></textarea>
+    <div class="modes" id="modes"></div>
+    <button class="run" id="run">Run workflow</button>
+  </section>
+
+  <section class="card">
+    <div class="flow" id="flow"></div>
+    <div class="summary" id="summary"></div>
+    <div class="timeline" id="timeline"></div>
+    <div class="working" id="working"><div class="spin"></div><span id="workingText">Working. A local model can take a minute per step.</span></div>
+  </section>
+</main>
+
+<script>
+const WORKFLOWS = {
+  chaining: {
+    tab: "1. Prompt Chaining",
+    title: "Prompt Chaining",
+    desc: "A fixed sequence of calls: extract facts, write copy, translate. Code gates between steps can stop the chain or trigger a fix-up.",
+    label: "Paste a messy product note",
+    flow: [["STEP 1", "Extract facts"], ["GATE 1", "Gate 1"], ["STEP 2", "Write copy"], ["GATE 2", "Gate 2"], ["STEP 3", "Translate"]]
+  },
+  routing: {
+    tab: "2. Routing",
+    title: "Routing",
+    desc: "One call classifies a support ticket, then a specialised handler answers it. Angry or uncertain tickets go to a human.",
+    label: "Paste a customer ticket",
+    flow: [["ROUTER", "Router"], ["ROUTE", "Specialist or human"]]
+  },
+  parallel: {
+    tab: "3. Parallelization",
+    title: "Parallelization",
+    desc: "Several calls run at the same time. Sectioning: three specialist reviewers, merged. Voting: three voters, majority wins.",
+    label: "Paste code to review",
+    flow: [["PARALLEL", "Parallel calls"], ["TIMING|VOTE TALLY", "Timing or tally"], ["AGGREGATOR", "Aggregator"]]
+  },
+  orchestrator: {
+    tab: "4. Orchestrator-Workers",
+    title: "Orchestrator-Workers",
+    desc: "An orchestrator decides at run time which subtasks the goal needs. Workers do them in parallel and a synthesizer combines the results.",
+    label: "Enter a goal",
+    flow: [["ORCHESTRATOR", "Orchestrator plans"], ["WORKER", "Workers in parallel"], ["SYNTHESIZER", "Synthesizer"]]
+  },
+  evaluator: {
+    tab: "5. Evaluator-Optimizer",
+    title: "Evaluator-Optimizer",
+    desc: "A generator writes a draft, an evaluator checks it against a rubric, and the feedback goes back to the generator until it passes or the rounds run out.",
+    label: "Describe the email to write",
+    flow: [["GENERATOR", "Generator drafts"], ["EVALUATOR", "Evaluator checks"], ["ACCEPTED", "Accepted"]]
+  }
+};
+
+let info = null;
+let current = "chaining";
+let running = false;
+const drafts = {};
+
+const $ = (id) => document.getElementById(id);
+
+function buildTabs() {
+  $("tabs").innerHTML = "";
+  for (const key of Object.keys(WORKFLOWS)) {
+    const b = document.createElement("button");
+    b.className = "tab" + (key === current ? " active" : "");
+    b.textContent = WORKFLOWS[key].tab;
+    b.onclick = () => { if (!running) select(key); };
+    $("tabs").appendChild(b);
+  }
+}
+
+function select(key) {
+  drafts[current] = $("input").value;
+  current = key;
+  const wf = WORKFLOWS[key];
+  buildTabs();
+  $("wfTitle").textContent = wf.title;
+  $("wfDesc").textContent = wf.desc;
+  $("chips").innerHTML = "";
+  const samples = info.samples[key];
+  for (const s of samples) {
+    const c = document.createElement("button");
+    c.className = "chip";
+    c.textContent = s.name;
+    c.onclick = () => { $("input").value = s.text; };
+    $("chips").appendChild(c);
+  }
+  $("input").value = drafts[key] !== undefined ? drafts[key] : samples[0].text;
+  $("modes").innerHTML = key === "parallel"
+    ? '<label><input type="radio" name="mode" value="sectioning" checked> Sectioning</label><label><input type="radio" name="mode" value="voting"> Voting</label>'
+    : "";
+  resetOutput();
+}
+
+function resetOutput() {
+  const wf = WORKFLOWS[current];
+  $("flow").innerHTML = wf.flow.map(([, name], i) =>
+    (i ? '<span class="arrow">&rarr;</span>' : "") + `<span class="node" data-i="${i}">${name}</span>`).join("");
+  $("summary").style.display = "none";
+  $("timeline").innerHTML = '<div class="empty">Pick a sample or type your own input, then press Run workflow.<br>Every step will appear here as it happens.</div>';
+}
+
+function eventClass(label) {
+  const l = label.toUpperCase();
+  if (l.includes("FAILED") || l.includes("STOPPED") || l.includes("ESCALATION") || l.includes("ERROR")) return l.includes("ERROR") ? "err" : "warn";
+  if (l.includes("PASSED") || l.includes("ACCEPTED")) return "ok";
+  if (l.includes("PARALLEL") || l.includes("TIMING") || l.includes("VOTE") || l.includes("WORKER")) return "par";
+  if (l.includes("ROUTE")) return "rt";
+  return "";
+}
+
+function markNodes(label) {
+  const wf = WORKFLOWS[current];
+  const l = label.toUpperCase();
+  if (l.includes("STOPPED")) {
+    const next = [...document.querySelectorAll(".node")].find((n) => !n.classList.contains("on"));
+    if (next) next.classList.add("bad");
+    return;
+  }
+  wf.flow.forEach(([pattern], i) => {
+    if (new RegExp(pattern).test(l)) {
+      const node = document.querySelector(`.node[data-i="${i}"]`);
+      const bad = l.includes("FAILED");
+      node.classList.remove(bad ? "on" : "bad");
+      node.classList.add(bad ? "bad" : "on");
+    }
+  });
+}
+
+function addEvent(ev, started) {
+  if ($("timeline").querySelector(".empty")) $("timeline").innerHTML = "";
+  const div = document.createElement("div");
+  const cls = ev.type === "error" ? "err" : eventClass(ev.label);
+  div.className = "event " + cls;
+  const secs = ((performance.now() - started) / 1000).toFixed(1);
+  const title = document.createElement("div");
+  title.className = "title";
+  const name = document.createElement("span");
+  name.textContent = ev.label;
+  const time = document.createElement("span");
+  time.className = "time";
+  time.textContent = secs + "s";
+  title.append(name, time);
+  div.appendChild(title);
+  if (ev.content) {
+    const pre = document.createElement("pre");
+    pre.textContent = ev.content;
+    div.appendChild(pre);
+  }
+  $("timeline").appendChild(div);
+  div.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+function showSummary(done, hadError) {
+  const s = $("summary");
+  const st = done.stats || {};
+  const outcome = hadError ? "The run stopped with an error" : (done.result && done.result.outcome) || "Finished";
+  const cls = hadError ? "err" : /stopped|human|not all/i.test(outcome) ? "warn" : "";
+  s.className = "summary " + cls;
+  s.style.display = "block";
+  s.innerHTML = "";
+  s.append(outcome.charAt(0).toUpperCase() + outcome.slice(1));
+  const small = document.createElement("small");
+  small.textContent = `${st.calls || 0} model calls, ${st.input_tokens || 0} tokens in, ${st.output_tokens || 0} tokens out, ${(st.seconds || 0).toFixed(1)}s of model time`;
+  s.appendChild(small);
+}
+
+async function run() {
+  if (running) return;
+  const text = $("input").value.trim();
+  if (!text) return;
+  running = true;
+  $("run").disabled = true;
+  $("run").textContent = "Running...";
+  resetOutput();
+  $("timeline").innerHTML = "";
+  $("working").style.display = "flex";
+  const started = performance.now();
+  const mode = (document.querySelector('input[name="mode"]:checked') || {}).value;
+  let hadError = false;
+  let done = null;
+  try {
+    const res = await fetch("/api/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ workflow: current, input: text, mode })
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    for (;;) {
+      const { value, done: finished } = await reader.read();
+      if (finished) break;
+      buffer += decoder.decode(value, { stream: true });
+      let nl;
+      while ((nl = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, nl).trim();
+        buffer = buffer.slice(nl + 1);
+        if (!line) continue;
+        const ev = JSON.parse(line);
+        if (ev.type === "step") { addEvent(ev, started); markNodes(ev.label); }
+        else if (ev.type === "error") { hadError = true; addEvent(ev, started); }
+        else if (ev.type === "done") done = ev;
+      }
+    }
+  } catch (err) {
+    hadError = true;
+    addEvent({ type: "error", label: "ERROR", content: String(err.message || err) }, started);
+  }
+  $("working").style.display = "none";
+  showSummary(done || { stats: {}, result: {} }, hadError);
+  running = false;
+  $("run").disabled = false;
+  $("run").textContent = "Run workflow";
+}
+
+async function init() {
+  info = await (await fetch("/api/info")).json();
+  $("model").textContent = `${info.provider} / ${info.model}`;
+  $("run").onclick = run;
+  select("chaining");
+}
+
+init();
+</script>
+</body>
+</html>
