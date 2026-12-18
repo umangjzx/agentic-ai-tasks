@@ -40,14 +40,14 @@ python 4_orchestrator_workers.py
 python 5_evaluator_optimizer.py
 ```
 
-By default the workflows run on a **local Ollama model** (`gemma3:4b`): free, no
+By default the workflows run on a **local Ollama model** (`qwen2.5:7b`): free, no
 API key, no internet. Ollama is called with plain HTTP (`urllib`) on
 `localhost:11434`, so nothing besides Python itself is needed.
 
 Switch with environment variables:
 
 ```powershell
-$env:WORKFLOW_MODEL="qwen2.5:7b"
+$env:WORKFLOW_MODEL="gemma3:4b"
 $env:WORKFLOW_PROVIDER="claude"
 $env:WORKFLOW_MODEL="claude-haiku-5-5"
 ```

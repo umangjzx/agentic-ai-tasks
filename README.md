@@ -6,5 +6,5 @@
 | Task 2 | [task-2](task-2) | ReimburseGuard AI: a human-in-the-loop expense-claim agent |
 
 No agent framework is used anywhere. The LLM runs locally through Ollama by default
-(`gemma3:4b`) and can be switched to Claude with environment variables. See the
+(`qwen2.5:7b`) and can be switched to Claude with environment variables. See the
 README inside each folder for how to run it.

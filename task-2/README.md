@@ -47,7 +47,7 @@ python agent.py C-102
 Sample claims: C-101 small lunch, C-102 flight over the limit, C-103 duplicate cab,
 C-104 alcohol, C-105 hotel with the department budget nearly used up.
 
-The model defaults to local `gemma3:4b`. Small models can make poor decisions, which
+The model defaults to local `qwen2.5:7b`, which follows human feedback and handles the payment path reliably (`gemma3:4b` often ignored feedback). Small models can make poor decisions, which
 is exactly why the gate and the human approval exist. To use Claude instead, set
 `WORKFLOW_PROVIDER=claude` and `WORKFLOW_MODEL=claude-haiku-5-5` (needs
 `pip install anthropic` and `ANTHROPIC_API_KEY`).

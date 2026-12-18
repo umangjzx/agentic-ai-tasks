@@ -9,7 +9,7 @@ import urllib.request
 from pathlib import Path
 
 PROVIDER = os.environ.get("WORKFLOW_PROVIDER", "ollama").lower()
-DEFAULT_MODELS = {"ollama": "gemma3:4b", "claude": "claude-haiku-5-5"}
+DEFAULT_MODELS = {"ollama": "qwen2.5:7b", "claude": "claude-haiku-5-5"}
 MODEL = os.environ.get("WORKFLOW_MODEL", DEFAULT_MODELS.get(PROVIDER, ""))
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 
